@@ -52,6 +52,4 @@ button:hover { opacity: .95; }
 button:active { background: #19507b; }
 button[disabled] { opacity: .6; cursor: not-allowed; }
 
-.switch { text-align: center; margin-top: 12px; }
-.switch a { cursor: pointer; color: var(--accent); }
 .err { color: #ff7a7a; font-size: 12px; margin-top: 8px; }

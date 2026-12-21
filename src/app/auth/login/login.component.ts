@@ -12,7 +12,6 @@ import { AuthService } from '../auth.service';
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-  mode: 'login' | 'register' = 'login';
   loading = false;
   errorMsg = '';
 
@@ -32,11 +31,7 @@ export class LoginComponent {
     const { email, password } = this.form.value as { email: string; password: string };
     this.loading = true;
     try {
-      if (this.mode === 'login') {
-        await this.auth.login(email, password);
-      } else {
-        await this.auth.register(email, password);
-      }
+      await this.auth.login(email, password);
       await this.router.navigate(['/planner']);
     } catch (err: any) {
       this.errorMsg = err?.message || 'Authentication failed';
