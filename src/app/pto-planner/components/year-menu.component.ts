@@ -17,10 +17,10 @@ import { PtoStore } from '../state/pto.store';
       </div>
       <div role="status">
         <div class="dates">Dec 31, {{ store.year()-1 }} – Dec 30, {{ store.year() }}</div>
-        <strong>{{ store.fmt(store.view().startBal) }} h</strong>
+        <strong>{{ store.fmt(store.view().startBal) }} hrs</strong>
         {{ store.year() > store.first() ? 'carried from ' + (store.year()-1) : 'starting balance' }}
         <div *ngIf="store.year() < store.anchorYear()">Accrual starts on {{ store.view().startDate }}.</div>
-        <div *ngIf="store.view().carryCap != null">Carryover cap of {{ store.view().carryCap }} h on {{ store.view().carryReset }}</div>
+        <div *ngIf="store.view().carryCap != null">Carryover cap of {{ store.view().carryCap }} hrs on {{ store.view().carryReset }}</div>
       </div>
     </section>
   `,

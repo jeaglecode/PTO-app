@@ -37,7 +37,7 @@
         <td role="cell"><span class="mobile-label" aria-hidden="true">Note</span><input type="text" [attr.aria-label]="'Note for entry ' + (i+1)" [(ngModel)]="row.draft.note" /></td>
         <td role="cell" class="remaining">
           <span class="mobile-label" aria-hidden="true">PTO remaining</span>
-          <strong [class.ok]="row.remaining >= 0" [class.bad]="row.remaining < 0">{{ store.fmt(row.remaining) }} h</strong>
+          <strong [class.ok]="row.remaining >= 0" [class.bad]="row.remaining < 0">{{ store.fmt(row.remaining) }} hrs</strong>
         </td>
         <td role="cell"><span class="mobile-label" aria-hidden="true">Actions</span>
           <button class="mini" (click)="save(row.draft)" [attr.aria-label]="'Save entry for ' + row.draft.date">Save</button>

@@ -1,11 +1,11 @@
 <div class="result" role="status" aria-atomic="true">
   <div class="metric">
     <h3>Planned PTO for {{ store.year() }}</h3>
-    <div class="val">-{{ store.totalPlanned() }} h</div>
+    <div class="val">-{{ store.totalPlanned() }} hrs</div>
   </div>
   <div class="metric">
     <h3>Projected balance on Dec 31, {{ store.year() }}</h3>
-    <div class="val" [class.ok]="store.eoyBalance()>=0" [class.bad]="store.eoyBalance()<0">{{ store.fmt(store.eoyBalance()) }} h</div>
+    <div class="val" [class.ok]="store.eoyBalance()>=0" [class.bad]="store.eoyBalance()<0">{{ store.fmt(store.eoyBalance()) }} hrs</div>
   </div>
 </div>
 
