@@ -72,4 +72,27 @@ describe('PTO year rollover', () => {
     expect(store.view().startBal).toBeCloseTo(closing);
     expect(store.eoyBalance()).toBeCloseTo(closing+120);
   });
+
+  it('shows the balance after each entry, including same-day accruals and edits', () => {
+    store.setOverride('2026-01-15', 7);
+    store.addEntry('2026-01-15', 4, 'Morning');
+    store.addEntry('2026-01-14', 8, 'Earlier');
+    store.addEntry('2026-01-15', 2, 'Afternoon');
+    const values = () => store.entriesWithBalances().map(r => r.remaining);
+    expect(values()).toEqual([33, 35, 32]);
+    const earlier = store.entriesWithBalances()[2].entry;
+    store.updateEntry({...earlier, hours: 45});
+    expect(values()).toEqual([-4, -2, -5]);
+    store.deleteEntry(earlier.id);
+    expect(values()).toEqual([41, 43]);
+    expect(store.serialize()).not.toContain('remaining');
+  });
+
+  it('applies the cap between entries and excludes later accruals', () => {
+    store.year.set(2027);
+    store.setCarryCap(100);
+    store.addEntry('2026-12-31', 8, '');
+    store.addEntry('2027-01-01', 3, '');
+    expect(store.entriesWithBalances().map(r => r.remaining)).toEqual([97, 152]);
+  });
 });

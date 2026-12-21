@@ -268,3 +268,12 @@
   :where(app-pto-planner,app-entries-list) tbody > tr:not(.win-editor) { padding: .8rem; }
   :where(app-pto-planner,app-entries-list) .row > .win-manage { width: 100%; }
 }
+
+app-entries-list .remaining {
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+@media (max-width: 64rem) {
+  app-entries-list .remaining { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+}

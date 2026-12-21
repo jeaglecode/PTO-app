@@ -18,7 +18,8 @@ export class EntriesListComponent {
   session = inject(PlanSession);
 
   // Edit copies so an invalid date cannot move a saved entry out of view.
-  entries = computed(() => this.store.entriesSorted().map(e => ({...e})));
+  entries = computed(() => this.store.entriesWithBalances().map(({ entry, remaining }) =>
+    ({ draft: { ...entry }, remaining })));
 
   resetDraft() {
     this.newDate.set(this.store.defaultEntryDate());

@@ -9,5 +9,5 @@ export const routes: Routes = [
   { path: '', redirectTo: 'planner', pathMatch: 'full' },
   { path: 'login', title: 'Sign in | Frostbeam', component: LoginComponent },
   { path: 'planner', title: 'Personal PTO planner | Frostbeam', component: PtoPlannerComponent, canActivate: [authGuard], resolve: { ready: openPlan } },
-  { path: 'entries', title: 'All PTO entries | Frostbeam', component: EntriesListComponent, canActivate: [authGuard], resolve: { ready: openPlan } },
+  { path: 'entries', title: 'Entry view | Frostbeam', component: EntriesListComponent, canActivate: [authGuard], resolve: { ready: openPlan } },
 ];
