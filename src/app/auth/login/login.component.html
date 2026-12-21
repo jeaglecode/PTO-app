@@ -1,24 +1,24 @@
 <div class="login-shell">
   <div class="login-card">
   <p class="brand">Frostbeam</p>
-  <h1>Sign In</h1>
+  <h1 tabindex="-1">Sign In</h1>
   <p class="access">Private PTO planner for authorized users only. Registration is closed.</p>
 
   <form [formGroup]="form" (ngSubmit)="submit()">
     <label for="email">Email</label>
-    <input id="email" autocomplete="username" type="email" formControlName="email" placeholder="you@example.com" />
-    <div class="err" *ngIf="form.controls.email.touched && form.controls.email.invalid">Enter a valid email</div>
+    <input id="email" [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid" [attr.aria-describedby]="form.controls.email.touched && form.controls.email.invalid ? 'email-error' : null" autocomplete="username" type="email" formControlName="email" placeholder="you@example.com" />
+    <div role="alert" id="email-error" class="err" *ngIf="form.controls.email.touched && form.controls.email.invalid">Enter a valid email</div>
 
     <label for="password">Password</label>
-    <input id="password" autocomplete="current-password" type="password" formControlName="password" placeholder="••••••••" />
-    <div class="err" *ngIf="form.controls.password.touched && form.controls.password.invalid">Min length 6</div>
+    <input id="password" [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid" [attr.aria-describedby]="form.controls.password.touched && form.controls.password.invalid ? 'password-error' : null" autocomplete="current-password" type="password" formControlName="password" placeholder="••••••••" />
+    <div role="alert" id="password-error" class="err" *ngIf="form.controls.password.touched && form.controls.password.invalid">Enter at least 6 characters.</div>
 
     <button type="submit" [disabled]="loading || form.invalid">
       {{ loading ? 'Please wait...' : 'Sign In' }}
     </button>
   </form>
 
-  <p class="err" *ngIf="errorMsg">{{ errorMsg }}</p>
+  <p role="alert" class="err" *ngIf="errorMsg">{{ errorMsg }}</p>
   <p class="storage">Frostbeam uses browser storage to keep you signed in. Sign out on shared devices.</p>
   <nav class="policy-links" aria-label="Legal and privacy">
     <a href="/privacy.html">Privacy Policy</a>

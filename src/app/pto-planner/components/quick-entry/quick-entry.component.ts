@@ -9,7 +9,6 @@ import { PtoStore } from '../../state/pto.store';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './quick-entry.component.html',
-  styleUrls: ['../../pto-planner.component.css']
 })
 export class QuickEntryComponent {
   constructor(public store: PtoStore) {}

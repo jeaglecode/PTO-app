@@ -12,7 +12,6 @@ import { AuthService } from '../../../auth/auth.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './entries-list.component.html',
-  styleUrls: ['../../pto-planner.component.css']
 })
 export class EntriesListComponent implements OnInit, OnDestroy {
   private saveTimer: any = null;
@@ -83,11 +82,17 @@ export class EntriesListComponent implements OnInit, OnDestroy {
     try {
       await this.data.save(this.store.st());
       this.lastSavedTick = this.currentTick;
-    } catch {}
+      this.feedback.set('Entry saved.');
+    } catch { this.feedback.set('Unable to save. Check your connection and try again.'); }
   }
 
-  remove(id: string) {
-    this.store.deleteEntry(id);
+  feedback = signal('');
+
+  remove(e: Entry) {
+    if (!window.confirm(`Delete the PTO entry for ${e.date} (${e.hours} hours)?`)) return;
+    this.store.deleteEntry(e.id);
+    this.feedback.set('Entry removed.');
+    document.getElementById('addDate')?.focus();
   }
 
   // Add entry (like planner quick entry)
@@ -102,39 +107,7 @@ export class EntriesListComponent implements OnInit, OnDestroy {
       return;
     }
     this.store.addEntry(date, +this.newHours() || 0, this.newNote() || '');
+    this.feedback.set('Entry added.');
     this.newDate.set(''); this.newHours.set(8); this.newNote.set('');
   }
-
-  // --- Press-and-hold to delete support ---
-  private holdMs = 700;
-  holding: Record<string, boolean> = {};
-  progress: Record<string, number> = {}; // 0..100
-  private holdTimeouts: Record<string, any> = {};
-  private progressIntervals: Record<string, any> = {};
-
-  startHold(id: string, ev: Event) {
-    ev.preventDefault();
-    if (this.holdTimeouts[id]) clearTimeout(this.holdTimeouts[id]);
-    if (this.progressIntervals[id]) clearInterval(this.progressIntervals[id]);
-    this.holding[id] = true;
-    const start = Date.now();
-    this.progress[id] = 0;
-    this.progressIntervals[id] = setInterval(() => {
-      const pct = Math.min(100, ((Date.now() - start) / this.holdMs) * 100);
-      this.progress[id] = pct;
-    }, 20);
-    this.holdTimeouts[id] = setTimeout(() => {
-      this.cancelHold(id);
-      this.remove(id);
-    }, this.holdMs);
-  }
-
-  cancelHold(id: string) {
-    if (this.holdTimeouts[id]) { clearTimeout(this.holdTimeouts[id]); delete this.holdTimeouts[id]; }
-    if (this.progressIntervals[id]) { clearInterval(this.progressIntervals[id]); delete this.progressIntervals[id]; }
-    this.holding[id] = false;
-    this.progress[id] = 0;
-  }
-
-  holdProgressPct(id: string): string { return (this.progress[id] || 0) + '%'; }
 }

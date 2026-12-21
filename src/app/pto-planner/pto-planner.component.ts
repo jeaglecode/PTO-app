@@ -16,7 +16,6 @@ import { supabase } from '../supabase/supabase.client';
   standalone: true,
   imports: [CommonModule, FormsModule, SettingsPanelComponent, QuickEntryComponent, MetricsPanelComponent, WindowsTableComponent],
   templateUrl: './pto-planner.component.html',
-  styleUrls: ['./pto-planner.component.css'],
 })
 export class PtoPlannerComponent implements OnInit, OnDestroy {
   private auth = inject(AuthService);

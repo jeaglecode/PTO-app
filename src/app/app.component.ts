@@ -6,8 +6,12 @@ import { RouterOutlet } from '@angular/router';
   selector: 'app-root',
   standalone: true,
   imports: [RouterOutlet],
-  template: `<router-outlet></router-outlet>`,
+  template: `<main><router-outlet (activate)="focusPage()"></router-outlet></main>`,
 })
 export class AppComponent {
+  focusPage() {
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('main h1')?.focus());
+  }
+
   title = 'pto-planner';
 }

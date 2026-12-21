@@ -1,4 +1,4 @@
-import { Component, computed, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, computed, signal, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PtoStore } from '../../state/pto.store';
@@ -9,16 +9,16 @@ import { Entry } from '../../pto.types';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './windows-table.component.html',
-  styleUrls: ['../../pto-planner.component.css']
 })
 export class WindowsTableComponent {
-  constructor(public store: PtoStore, private cdr: ChangeDetectorRef) {}
+  constructor(public store: PtoStore) {}
 
   openEditor: number | null = null;
   toggleManage(idx:number){ this.openEditor = this.openEditor===idx ? null : idx; }
 
   // Modal state for accrual override confirmation
-  showConfirmModal = false;
+  @ViewChild('confirmation') confirmation!: ElementRef<HTMLDialogElement>;
+  private editedInput?: HTMLInputElement;
   pendingAccrualValue: number | null = null;
   pendingWindowKey: string | null = null;
   originalAccrualValues: Record<string, number> = {}; // Store original values by window key
@@ -75,6 +75,10 @@ export class WindowsTableComponent {
     const originalValue = this.originalAccrualValues[windowKey];
     
     // If the value hasn't actually changed, don't show modal
+    if (newValue === null) {
+      inputElement.value = String(originalValue);
+      return;
+    }
     if (newValue === originalValue) {
       return;
     }
@@ -82,7 +86,8 @@ export class WindowsTableComponent {
     // Show confirmation modal
     this.pendingAccrualValue = newValue;
     this.pendingWindowKey = windowKey;
-    this.showConfirmModal = true;
+    this.editedInput = inputElement;
+    this.confirmation.nativeElement.showModal();
   }
 
   // Confirm the accrual override change
@@ -95,22 +100,8 @@ export class WindowsTableComponent {
 
   // Cancel the accrual override change
   cancelAccrualChange() {
-    // Reset the input to original value
-    if (this.pendingWindowKey !== null) {
-      const originalValue = this.originalAccrualValues[this.pendingWindowKey];
-      if (originalValue !== undefined) {
-        // Reset the store value
-        this.store.setOverride(this.pendingWindowKey, originalValue);
-        
-        // Also reset the input field directly
-        const inputElement = document.querySelector(`input[data-window-key="${this.pendingWindowKey}"]`) as HTMLInputElement;
-        if (inputElement) {
-          inputElement.value = originalValue.toString();
-        }
-        
-        // Force change detection to update the UI immediately
-        this.cdr.detectChanges();
-      }
+    if (this.pendingWindowKey && this.editedInput) {
+      this.editedInput.value = String(this.originalAccrualValues[this.pendingWindowKey]);
     }
     this.closeConfirmModal();
   }
@@ -120,7 +111,9 @@ export class WindowsTableComponent {
     if (this.pendingWindowKey) {
       delete this.originalAccrualValues[this.pendingWindowKey];
     }
-    this.showConfirmModal = false;
+    this.confirmation.nativeElement.close();
+    this.editedInput?.focus();
+    this.editedInput = undefined;
     this.pendingAccrualValue = null;
     this.pendingWindowKey = null;
   }
@@ -131,7 +124,10 @@ export class WindowsTableComponent {
   }
   deleteEditorRow(wi:number, ri:number){
     const row = this.store.windows()[wi].items[ri] as Entry;
-    this.store.deleteEntry(row.id);
+    if (window.confirm(`Delete the PTO entry for ${row.date} (${row.hours} hours)?`)) {
+      this.store.deleteEntry(row.id);
+      document.getElementById('manage-' + wi)?.focus();
+    }
   }
   addEditorRow(wi:number){
     const w = this.store.windows()[wi];

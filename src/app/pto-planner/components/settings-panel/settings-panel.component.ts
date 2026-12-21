@@ -8,10 +8,12 @@ import { PtoStore } from '../../state/pto.store';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './settings-panel.component.html',
-  styleUrls: ['../../pto-planner.component.css']
 })
 export class SettingsPanelComponent {
   constructor(public store: PtoStore) {}
-  showPicker(ev: Event){ const input = (ev.currentTarget as HTMLElement).previousElementSibling as HTMLInputElement; (input as any)?.showPicker?.(); }
+  showPicker(event: Event) {
+    const input = (event.currentTarget as HTMLElement).previousElementSibling as HTMLInputElement;
+    input.focus();
+    input.showPicker?.();
+  }
 }
-

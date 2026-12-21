@@ -7,7 +7,6 @@ import { PtoStore } from '../../state/pto.store';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './metrics-panel.component.html',
-  styleUrls: ['../../pto-planner.component.css']
 })
 export class MetricsPanelComponent {
   constructor(public store: PtoStore) {}

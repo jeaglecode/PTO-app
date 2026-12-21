@@ -1,29 +1,9 @@
-:root {
-  --bg:#0b0f14;
-  --card:#121822;
-  --muted:#a8b3c7;
-  --text:#e8eef7;
-  --accent:#7cc4ff;
-  --bad:#ff7a7a;
-  --good:#6ee7a0;
-}
-
-/* Preferred monospace font for entry chips */
-:root { --chip-mono-font: "Aurulent Sans Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
-
-* {
+:where(app-pto-planner,app-entries-list) * {
   box-sizing: border-box;
   font-family: system-ui, Segoe UI, Roboto, Helvetica, Arial;
 }
 
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  padding: 20px;
-}
-
-.card {
+:where(app-pto-planner,app-entries-list) .card {
   background: #121822;
   border: 1px solid #1f2b3a;
   border-radius: 12px;
@@ -33,256 +13,254 @@ body {
   color: var(--text);
 }
 
-h1 { margin: 0 0 8px; }
-.sub { margin: 0 0 16px; color: var(--muted); }
+:where(app-pto-planner,app-entries-list) h1 { margin: 0 0 8px; }
+:where(app-pto-planner,app-entries-list) .sub { margin: 0 0 16px; color: var(--muted); }
 
-label {
+:where(app-pto-planner,app-entries-list) label {
   display: block;
   margin-top: 12px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: .95rem;
 }
 
-.hint {
-  font-size: 12px;
+:where(app-pto-planner,app-entries-list) .hint {
+  font-size: .9rem;
   color: var(--muted);
   margin-top: 4px;
 }
 
-input, select, button {
+:where(app-pto-planner,app-entries-list) input, :where(app-pto-planner,app-entries-list) select, :where(app-pto-planner,app-entries-list) button {
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid #2b3b52;
+  border: 1px solid #7994af;
   background: #0f1621;
   color: var(--text);
   margin-top: 6px;
 }
 
-input[type=date] { padding: 8px 10px; }
+:where(app-pto-planner,app-entries-list) input[type=date] { padding: 8px 10px; }
 /* Improve visibility of the calendar icon on dark background */
-input[type="date"]::-webkit-calendar-picker-indicator {
+:where(app-pto-planner,app-entries-list) input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(0.85) sepia(0) saturate(0) hue-rotate(0deg) brightness(1.1) contrast(1.1);
   opacity: 1;
 }
 
 
-button { cursor: pointer; background: #12314d; }
-button:active { background: #19507b; }
-button.link { background: transparent; border: 1px dashed #2b3b52; }
+:where(app-pto-planner,app-entries-list) button { cursor: pointer; background: #12314d; }
+:where(app-pto-planner,app-entries-list) button:active { background: #19507b; }
+:where(app-pto-planner,app-entries-list) button.link { background: transparent; border: 1px dashed #7994af; }
 
 /* ---- Layout Grid ---- */
-.grid {
+:where(app-pto-planner,app-entries-list) .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
   column-gap: 24px;
   row-gap: 18px;
 }
 
-.grid input,
-.grid select { width: 100%; }
+:where(app-pto-planner,app-entries-list) .grid input,
+:where(app-pto-planner,app-entries-list) .grid select { width: 100%; }
 
-.date-wrap { display: flex; align-items: center; gap: 6px; width: 100%; }
-.date-wrap input[type="date"] { flex: 1; }
+:where(app-pto-planner,app-entries-list) .date-wrap { display: flex; align-items: center; gap: 6px; width: 100%; }
+:where(app-pto-planner,app-entries-list) .date-wrap input[type="date"] { flex: 1; }
 
-.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+:where(app-pto-planner,app-entries-list) .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
-table {
+:where(app-pto-planner,app-entries-list) table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 12px;
 }
 
-th, td {
+:where(app-pto-planner,app-entries-list) th, :where(app-pto-planner,app-entries-list) td {
   border-bottom: 1px solid #213046;
   padding: 10px;
   text-align: left;
-  font-size: 14px;
+  font-size: .95rem;
   vertical-align: top;
 }
 
-th { color: var(--muted); font-weight: 600; }
-td.nw { white-space: nowrap; }
+:where(app-pto-planner,app-entries-list) th { color: var(--muted); font-weight: 600; }
 
-.ok { color: var(--good); font-weight: 700; }
-.bad { color: var(--bad); font-weight: 700; }
 
-.result {
+:where(app-pto-planner,app-entries-list) .ok { color: var(--good); font-weight: 700; }
+:where(app-pto-planner,app-entries-list) .bad { color: var(--bad); font-weight: 700; }
+
+:where(app-pto-planner,app-entries-list) .result {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 16px;
 }
 
-.metric {
+:where(app-pto-planner,app-entries-list) .metric {
   flex: 1 1 240px;
   background: #0e1724;
   border: 1px solid #213046;
   border-radius: 12px;
   padding: 14px;
 }
-.metric h3 { margin: 0 0 4px; font-size: 14px; color: var(--muted); }
-.metric .val { font-size: 22px; }
+:where(app-pto-planner,app-entries-list) .metric h3 { margin: 0 0 4px; font-size: .95rem; color: var(--muted); }
+:where(app-pto-planner,app-entries-list) .metric .val { font-size: 22px; }
 
-.win-chiplist {
+:where(app-pto-planner,app-entries-list) .win-chiplist {
   display: flex;
   flex-direction: column;
   gap: 6px;
   color: var(--muted);
-  font-size: 11px; /* smaller entries text */
+  font-size: .9rem;
   line-height: 1.35;
 }
-.win-chip {
+:where(app-pto-planner,app-entries-list) .win-chip {
   display: inline-block;
   max-width: 100%;
   padding: 4px 8px;
-  border: 1px solid #2b3b52;
-  border-radius: 999px;
+  border: 1px solid #7994af;
+  border-radius: 10px;
   font-family: "Aurulent Sans Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   font-variant-numeric: tabular-nums; /* align digits */
 }
 
-.toolbar { flex-wrap: wrap; gap: 8px 12px; }
-.toolbar button { margin-right: 6px; }
+:where(app-pto-planner,app-entries-list) .toolbar { flex-wrap: wrap; gap: 8px 12px; }
+:where(app-pto-planner,app-entries-list) .toolbar button { margin-right: 6px; }
 
-.accrual-input { max-width: 140px; }
+:where(app-pto-planner,app-entries-list) .accrual-input { max-width: 140px; }
 
-.win-editor { background: #0e1724; }
-.win-editor .row {
+:where(app-pto-planner,app-entries-list) .win-editor { background: #0e1724; }
+:where(app-pto-planner,app-entries-list) .win-editor .row {
   display: grid;
-  grid-template-columns: 140px 110px 1fr auto;
+  grid-template-columns: minmax(170px, 1fr) 110px 2fr auto;
   gap: 8px;
-  align-items: center;
+  align-items: end;
   margin: 6px 0;
 }
 /* Mini buttons used across pages */
-.mini {
+:where(app-pto-planner,app-entries-list) .mini {
   padding: 6px 8px;
   border-radius: 6px;
-  border: 1px solid #2b3b52;
+  border: 1px solid #7994af;
   background: #12314d;
 }
-.mini:active { background: #19507b; }
-.mini.del {
+:where(app-pto-planner,app-entries-list) .mini:active { background: #19507b; }
+:where(app-pto-planner,app-entries-list) .mini.del {
   background: #2a0f13;
-  border-color: #4b1c1f;
+  border-color: #bc7377;
 }
-
-/* Icon-only buttons */
-.icon-btn {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  margin-top: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent !important;
-  border: none !important;
-}
-.icon { width: 24px; height: 24px; display: block; }
-
-/* Icon colors */
-.icon-btn.save { color: #7cc4ff; }
-.icon-btn.del { color: #ff7a7a; }
-
-.icon-btn:hover { opacity: 0.9; }
-.icon-btn:active { transform: translateY(0); opacity: 0.8; }
-
-/* Hold-to-delete progress ring */
-.icon-btn.del { position: relative; }
-.icon-btn.del.holding::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  background: conic-gradient(currentColor var(--p, 0%), transparent 0);
-  opacity: 0.25;
-  pointer-events: none;
-}
-
-/* Small status text next to Save buttons */
-.save-status { margin-left: 6px; font-size: 12px; color: var(--muted); }
-.save-status.ok { color: var(--good); }
 
 @media (max-width:1180px) {
-  .grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  :where(app-pto-planner,app-entries-list) .grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 }
 @media (max-width:900px) {
-  .grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  :where(app-pto-planner,app-entries-list) .grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 }
 @media (max-width:600px) {
-  .grid { grid-template-columns: 1fr; }
+  :where(app-pto-planner,app-entries-list) .grid { grid-template-columns: 1fr; }
 }
 
 /* Modal Styles */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.modal-content {
+:where(app-pto-planner,app-entries-list) .modal-content::backdrop { background: #000b; }
+:where(app-pto-planner,app-entries-list) .modal-content {
   background: var(--card);
   border: 1px solid #1f2b3a;
   border-radius: 12px;
   padding: 24px;
-  min-width: 320px;
+  width: calc(100% - 2rem);
   max-width: 480px;
   color: var(--text);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
-.modal-content h3 {
+:where(app-pto-planner,app-entries-list) .modal-content h2 {
   margin: 0 0 16px 0;
   color: var(--text);
   font-size: 18px;
 }
 
-.modal-content p {
+:where(app-pto-planner,app-entries-list) .modal-content p {
   margin: 0 0 24px 0;
   color: var(--muted);
   line-height: 1.5;
 }
 
-.modal-actions {
+:where(app-pto-planner,app-entries-list) .modal-actions {
   display: flex;
   gap: 12px;
   justify-content: flex-end;
 }
 
-.modal-btn {
+:where(app-pto-planner,app-entries-list) .modal-btn {
   padding: 8px 16px;
-  border: 1px solid #1f2b3a;
+  border: 1px solid #7994af;
   border-radius: 6px;
   background: var(--card);
   color: var(--text);
   cursor: pointer;
-  font-size: 14px;
+  font-size: .95rem;
   transition: all 0.2s ease;
 }
 
-.modal-btn:hover {
+:where(app-pto-planner,app-entries-list) .modal-btn:hover {
   background: #1f2b3a;
 }
 
-.modal-btn.cancel {
+:where(app-pto-planner,app-entries-list) .modal-btn.cancel {
   color: var(--muted);
 }
 
-.modal-btn.confirm {
+:where(app-pto-planner,app-entries-list) .modal-btn.confirm {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--bg);
 }
 
-.modal-btn.confirm:hover {
+:where(app-pto-planner,app-entries-list) .modal-btn.confirm:hover {
   background: #5db4f5;
   border-color: #5db4f5;
+}
+
+:where(app-pto-planner,app-entries-list) .account { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+:where(app-pto-planner,app-entries-list) .user-email { color: var(--muted); font-size: .95rem; }
+:where(app-pto-planner,app-entries-list) .card { overflow-wrap: anywhere; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+:where(app-pto-planner,app-entries-list) .card, :where(app-pto-planner,app-entries-list) .grid > *, :where(app-pto-planner,app-entries-list) .row > *, :where(app-pto-planner,app-entries-list) .metric, :where(app-pto-planner,app-entries-list) .date-wrap, :where(app-pto-planner,app-entries-list) input, :where(app-pto-planner,app-entries-list) select { min-width: 0; }
+:where(app-pto-planner,app-entries-list) h1 { font-size: clamp(1.55rem, 5vw, 2rem); }
+:where(app-pto-planner,app-entries-list) h2 { font-size: 1.25rem; }
+:where(app-pto-planner,app-entries-list) label input, :where(app-pto-planner,app-entries-list) td input { width: 100%; }
+:where(app-pto-planner,app-entries-list) input, :where(app-pto-planner,app-entries-list) select, :where(app-pto-planner,app-entries-list) button, :where(app-pto-planner,app-entries-list) .modal-btn { font-size: 1rem; min-height: 44px; }
+:where(app-pto-planner,app-entries-list) button { min-width: 44px; }
+:where(app-pto-planner,app-entries-list) .mini.del { margin-left: .35rem; }
+:where(app-pto-planner,app-entries-list) .add-fields { display: grid; grid-template-columns: 1fr 7rem 2fr auto; gap: .75rem; align-items: end; }
+:where(app-pto-planner,app-entries-list) .add-fields label { min-width: 0; }
+:where(app-pto-planner,app-entries-list) .mobile-label { display: none; }
+:where(app-pto-planner,app-entries-list) .win-editor[hidden] { display: none; }
+:where(app-pto-planner,app-entries-list) .win-actions button { width: 100%; }
+:where(app-pto-planner,app-entries-list) .skip { color: var(--accent); display: inline-flex; min-height: 44px; align-items: center; }
+:where(app-pto-planner,app-entries-list) .modal-actions { flex-wrap: wrap; }
+@media (max-width: 64rem) {
+  :where(app-pto-planner,app-entries-list) .card { padding: 1rem; border: 0; border-radius: 0; }
+  :where(app-pto-planner,app-entries-list) table, :where(app-pto-planner,app-entries-list) tbody, :where(app-pto-planner,app-entries-list) .win-editor, :where(app-pto-planner,app-entries-list) .win-editor td { display: block; }
+  :where(app-pto-planner,app-entries-list) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :where(app-pto-planner,app-entries-list) tbody > tr:not(.win-editor) {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: .85rem;
+    margin-top: 1rem;
+    padding: 1rem;
+    background: #0e1724;
+    border: 1px solid #38516b;
+    border-radius: 12px;
+  }
+  :where(app-pto-planner,app-entries-list) td { border: 0; padding: 0; font-size: 1rem; min-width: 0; }
+  :where(app-pto-planner,app-entries-list) .mobile-label { display: block; color: var(--muted); font-weight: 500; font-size: .9rem; margin-bottom: .25rem; }
+  app-entries-list td, app-windows-table td:not(:nth-child(2)):not(:nth-child(3)) { grid-column: 1 / -1; }
+  :where(app-pto-planner,app-entries-list) td:first-child { padding-bottom: .65rem; border-bottom: 1px solid #38516b; font-weight: 600; }
+  :where(app-pto-planner,app-entries-list) .win-editor td { padding: .8rem; }
+  :where(app-pto-planner,app-entries-list) .win-editor .row, :where(app-pto-planner,app-entries-list) .add-fields { grid-template-columns: minmax(0,1fr); gap: .25rem; }
+  :where(app-pto-planner,app-entries-list) .win-editor .row { border-top: 1px solid #38516b; padding: .5rem 0; }
+  :where(app-pto-planner,app-entries-list) .win-editor button, :where(app-pto-planner,app-entries-list) .add-fields button { margin-top: .75rem; }
+  :where(app-pto-planner,app-entries-list) .accrual-input { max-width: 100%; }
+}
+@media (max-width: 27rem) {
+  :where(app-pto-planner,app-entries-list) .card { padding: .75rem; }
+  :where(app-pto-planner,app-entries-list) tbody > tr:not(.win-editor) { padding: .8rem; }
+  :where(app-pto-planner,app-entries-list) .row > .win-manage { width: 100%; }
 }

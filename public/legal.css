@@ -10,3 +10,6 @@ h1 { margin: 2rem 0 .5rem; font-size: clamp(2rem, 6vw, 2.75rem); }
 h2 { margin: 1.75rem 0 .5rem; font-size: 1.2rem; }
 p { margin: .5rem 0; color: #c9d5e6; }
 time { display: block; margin-bottom: 1.5rem; color: #a8b3c7; font-size: .9rem; }
+a { display: inline-flex; min-height: 44px; align-items: center; }
+p a { display: inline; }
+a:focus-visible { outline: 3px solid #94d9ff; outline-offset: 3px; }

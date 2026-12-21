@@ -6,7 +6,7 @@ import { EntriesListComponent } from './pto-planner/components/entries-list/entr
 
 export const routes: Routes = [
   { path: '', redirectTo: 'planner', pathMatch: 'full' },
-  { path: 'login', component: LoginComponent },
-  { path: 'planner', component: PtoPlannerComponent, canActivate: [authGuard] },
-  { path: 'entries', component: EntriesListComponent, canActivate: [authGuard] },
+  { path: 'login', title: 'Sign in | Frostbeam', component: LoginComponent },
+  { path: 'planner', title: 'Personal PTO planner | Frostbeam', component: PtoPlannerComponent, canActivate: [authGuard] },
+  { path: 'entries', title: 'All PTO entries | Frostbeam', component: EntriesListComponent, canActivate: [authGuard] },
 ];
