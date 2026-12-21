@@ -20,9 +20,12 @@ export class WindowsTableComponent {
     this.newNoteByWin = {};
   }
 
-  moveEntry(item: Entry, date: string, wi: number) {
+  moveEntry(item: Entry, input: HTMLInputElement, wi: number) {
+    const date = input.value;
     const w = this.store.windows()[wi];
-    if (date >= w.start && date <= w.endDisplay) this.store.updateEntry({...item,date});
+    if (date < w.start || date > w.endDisplay || !this.store.updateEntry({...item, date})) {
+      input.value = item.date;
+    }
   }
 
   openEditor: number | null = null;
@@ -148,7 +151,7 @@ export class WindowsTableComponent {
       alert(`Date must be between ${w.start} and ${w.endDisplay} (inclusive).`);
       return;
     }
-    this.store.addEntry(d, +this.getAddHours(wi)||0, this.getAddNote(wi));
+    if (!this.store.addEntry(d, +this.getAddHours(wi)||0, this.getAddNote(wi))) return;
     delete this.newDateByWin[wi];
     delete this.newHoursByWin[wi];
     delete this.newNoteByWin[wi];

@@ -82,20 +82,40 @@ export class PtoStore {
     return (v === undefined || v === null) ? computedVal : v;
   }
 
-  addEntryRaw(e: Entry) {
+  private confirmDate(date: string, hours: number, moving = false): boolean {
+    const matches = this.st().entries.filter(entry => entry.date === date);
+    if (!matches.length) return true;
+    const used = matches.reduce((sum, entry) => sum + Number(entry.hours), 0);
+    const day = this.parseDate(date)!.toLocaleDateString('en-US', {
+      month: 'short', day: 'numeric', year: 'numeric'
+    });
+    const action = moving ? 'Move this entry to that date' : 'Add another entry';
+    return window.confirm(
+      `You already have ${this.fmt(used)} hours of PTO on ${day}.\n\n` +
+      `This would bring the day’s total to ${this.fmt(used + hours)} hours.\n\n` +
+      `${action} anyway?`
+    );
+  }
+
+  private addEntryRaw(e: Entry) {
     this.st.update(s => ({ ...s, entries: [...s.entries, e] }));
     this.touch();
   }
-  addEntry(date: string, hours: number, note: string) {
+  addEntry(date: string, hours: number, note: string): boolean {
+    if (!this.confirmDate(date, hours)) return false;
     const id = (globalThis.crypto as any)?.randomUUID?.() ?? 'e' + Math.random().toString(36).slice(2);
     this.addEntryRaw({ id, date, hours: +hours || 0, note: note || '' });
+    return true;
   }
-  updateEntry(e: Entry) {
+  updateEntry(e: Entry): boolean {
+    const original = this.st().entries.find(entry => entry.id === e.id);
+    if (!original || (original.date !== e.date && !this.confirmDate(e.date, e.hours, true))) return false;
     this.st.update(s => ({
       ...s,
       entries: s.entries.map((x: Entry) => x.id === e.id ? { ...e, hours: +e.hours || 0, note: e.note || '' } : x)
     }));
     this.touch();
+    return true;
   }
   deleteEntry(id: string) {
     this.st.update(s => ({ ...s, entries: s.entries.filter((x: Entry) => x.id !== id) }));

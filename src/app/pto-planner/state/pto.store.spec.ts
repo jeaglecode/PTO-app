@@ -74,6 +74,7 @@ describe('PTO year rollover', () => {
   });
 
   it('shows the balance after each entry, including same-day accruals and edits', () => {
+    spyOn(window, 'confirm').and.returnValue(true);
     store.setOverride('2026-01-15', 7);
     store.addEntry('2026-01-15', 4, 'Morning');
     store.addEntry('2026-01-14', 8, 'Earlier');
@@ -96,5 +97,33 @@ describe('PTO year rollover', () => {
     store.addEntry('2026-12-31', 8, '');
     store.addEntry('2027-01-01', 3, '');
     expect(store.entriesWithBalances().map(r => r.remaining)).toEqual([152, 97]);
+  });
+
+  it('warns before a second day entry and preserves the plan on cancel', () => {
+    const prompt = spyOn(window, 'confirm').and.returnValues(false, true);
+    const day = '2026-12-21';
+    store.addEntry(day, 8, 'Trip');
+    expect(prompt).not.toHaveBeenCalled();
+    const saved = store.serialize();
+    const tick = store.changed();
+    expect(store.addEntry(day, 8, '')).toBeFalse();
+    expect(prompt.calls.first().args[0]).toContain('16.00 hours');
+    expect(store.serialize()).toBe(saved);
+    expect(store.changed()).toBe(tick);
+    expect(store.addEntry(day, 2, 'Extra')).toBeTrue();
+    expect(store.totalPlanned()).toBe('10.00');
+    store.updateEntry({...store.entriesSorted()[0], note: 'Edited'});
+    expect(prompt).toHaveBeenCalledTimes(2);
+  });
+
+  it('confirms moving an existing entry onto an occupied date', () => {
+    const prompt = spyOn(window, 'confirm').and.returnValues(false, true);
+    store.addEntry('2026-12-21', 4, '');
+    store.addEntry('2026-12-22', 2, '');
+    const moved = {...store.entriesSorted()[1], date: '2026-12-21'};
+    expect(store.updateEntry(moved)).toBeFalse();
+    expect(store.entriesSorted()[1].date).toBe('2026-12-22');
+    expect(store.updateEntry(moved)).toBeTrue();
+    expect(prompt).toHaveBeenCalledTimes(2);
   });
 });

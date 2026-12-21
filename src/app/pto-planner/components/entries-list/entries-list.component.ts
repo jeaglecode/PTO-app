@@ -33,7 +33,11 @@ export class EntriesListComponent {
       this.feedback.set('Choose a date within the selected PTO year.');
       return;
     }
-    this.store.updateEntry({ ...e, hours: +e.hours || 0, note: e.note || '' });
+    if (!this.store.updateEntry({ ...e, hours: +e.hours || 0, note: e.note || '' })) {
+      e.date = this.store.st().entries.find(item => item.id === e.id)?.date ?? e.date;
+      this.feedback.set('Date change canceled.');
+      return;
+    }
     // Trigger an immediate persist; autosave will also catch subsequent edits
     try {
       await this.session.save();
@@ -61,7 +65,10 @@ export class EntriesListComponent {
       alert(`Date must be between ${this.store.yearStart()} and ${this.store.yearEndDisplay()} (inclusive).`);
       return;
     }
-    this.store.addEntry(date, +this.newHours() || 0, this.newNote() || '');
+    if (!this.store.addEntry(date, +this.newHours() || 0, this.newNote() || '')) {
+      this.feedback.set('No entry added.');
+      return;
+    }
     this.feedback.set('Entry added.');
     this.newDate.set(this.store.defaultEntryDate()); this.newHours.set(8); this.newNote.set('');
   }

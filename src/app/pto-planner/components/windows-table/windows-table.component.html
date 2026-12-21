@@ -51,7 +51,7 @@
           <!-- Editor rows -->
           <div class="row" *ngFor="let it of w.items; let ri = index; trackBy: trackByEntry">
             <label>Date<input type="date"
-                   [ngModel]="it.date" (ngModelChange)="moveEntry(it, $event, wi)"
+                   #entryDate [value]="it.date" (change)="moveEntry(it, entryDate, wi)"
                    [attr.min]="w.start"
                    [attr.max]="w.endDisplay"
                    /></label>

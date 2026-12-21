@@ -22,7 +22,7 @@ export class QuickEntryComponent {
       alert(`Date must be between ${this.store.yearStart()} and ${this.store.yearEndDisplay()} (inclusive).`);
       return;
     }
-    this.store.addEntry(date, +this.newHours() || 0, this.newNote() || '');
+    if (!this.store.addEntry(date, +this.newHours() || 0, this.newNote() || '')) return;
     this.newDate.set(''); this.newHours.set(8); this.newNote.set('');
   }
 }
