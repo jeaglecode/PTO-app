@@ -8,7 +8,7 @@ import { environment } from '../../environments/environment';
 export class PtoDataService {
   constructor(private auth: AuthService) {}
 
-  private async uid(): Promise<string> {
+  async uid(): Promise<string> {
     // Ask Supabase for the current session to handle refresh cases
     const { data } = await supabase.auth.getSession();
     const uid = data.session?.user?.id;
@@ -16,8 +16,9 @@ export class PtoDataService {
     return uid;
   }
 
-  async save(state: State) {
+  async save(state: State, owner: string) {
     const uid = await this.uid();
+    if (uid !== owner) throw new Error('Session changed');
     const payload = { user_id: uid, data: state, updated_at: new Date().toISOString() } as any;
     const { error } = await supabase.from('pto_states').upsert(payload, { onConflict: 'user_id' });
     if (error) throw error;
@@ -37,11 +38,11 @@ export class PtoDataService {
   }
 
   // Save using fetch keepalive so it can complete during reload/navigation
-  async saveKeepalive(state: State) {
+  async saveKeepalive(state: State, owner: string) {
     const { data: sessionData } = await supabase.auth.getSession();
     const token = sessionData.session?.access_token;
     const uid = sessionData.session?.user?.id;
-    if (!token || !uid) return; // can't save without session
+    if (!token || uid !== owner) return; // can't save without session
 
     const url = `${environment.supabaseUrl}/rest/v1/pto_states?on_conflict=user_id`;
     const row = { user_id: uid, data: state, updated_at: new Date().toISOString() };

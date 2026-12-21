@@ -1,9 +1,12 @@
 <div class="card">
   <div class="row" style="justify-content:space-between; align-items:center; margin-bottom:10px">
-    <h1 tabindex="-1" style="margin:0">All PTO Entries</h1>
+    <h1 tabindex="-1" style="margin:0">PTO entries</h1>
     <button class="win-manage" routerLink="/planner">Back to Planner</button>
   </div>
 
+  <app-year-menu (switched)="resetDraft()" />
+  <div role="status" class="hint">{{ session.status() }}</div>
+  <button *ngIf="session.status().startsWith('Could not')" (click)="session.retry()">Retry save</button>
   <div class="hint" style="margin-bottom:8px">Sorted by date (newest first). Edit inline and click Save, or Delete to remove.</div>
 
   <p class="note-warning">Keep medical details and confidential information out of notes.</p>
@@ -28,7 +31,7 @@
     </thead>
     <tbody role="rowgroup">
       <tr role="row" *ngFor="let e of entries(); let i = index">
-        <td role="cell"><span class="mobile-label" aria-hidden="true">Date</span><input type="date" [attr.aria-label]="'Date for entry ' + (i+1)" [(ngModel)]="e.date" /></td>
+        <td role="cell"><span class="mobile-label" aria-hidden="true">Date</span><input type="date" [attr.aria-label]="'Date for entry ' + (i+1)" [attr.min]="store.yearStart()" [attr.max]="store.yearEndDisplay()" [(ngModel)]="e.date" /></td>
         <td role="cell"><span class="mobile-label" aria-hidden="true">Hours</span><input type="number" step="0.01" [attr.aria-label]="'Hours for entry ' + (i+1)" [(ngModel)]="e.hours" /></td>
         <td role="cell"><span class="mobile-label" aria-hidden="true">Note</span><input type="text" [attr.aria-label]="'Note for entry ' + (i+1)" [(ngModel)]="e.note" /></td>
         <td role="cell"><span class="mobile-label" aria-hidden="true">Actions</span>

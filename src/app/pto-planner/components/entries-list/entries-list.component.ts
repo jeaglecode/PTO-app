@@ -1,87 +1,41 @@
-import { Component, effect, OnDestroy, OnInit, signal } from '@angular/core';
+import { YearMenuComponent } from '../year-menu.component';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { PtoStore } from '../../state/pto.store';
 import { Entry } from '../../pto.types';
-import { PtoDataService } from '../../pto-data.service';
-import { AuthService } from '../../../auth/auth.service';
+import { PlanSession } from '../../plan-session.service';
 
 @Component({
   selector: 'app-entries-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [YearMenuComponent, CommonModule, FormsModule, RouterModule],
   templateUrl: './entries-list.component.html',
 })
-export class EntriesListComponent implements OnInit, OnDestroy {
-  private saveTimer: any = null;
-  private suppressSave = true; // prevent save until initial load completes
-  private autosaveInitialized = false;
-  private currentTick = 0;
-  private lastSavedTick = 0;
-  private beforeUnloadHandler = () => {
-    if (!this.auth.user()) return;
-    if (this.currentTick === this.lastSavedTick) return;
-    // Fire keepalive save to avoid losing quick changes
-    this.data.saveKeepalive(this.store.st());
-  };
+export class EntriesListComponent {
+  store = inject(PtoStore);
+  session = inject(PlanSession);
 
-  constructor(public store: PtoStore, private router: Router, private data: PtoDataService, private auth: AuthService) {
-    // Initial load from Supabase so direct navigation/refresh doesn't overwrite with defaults
-    this.initLoad();
+  // Edit copies so an invalid date cannot move a saved entry out of view.
+  entries = computed(() => this.store.entriesSorted().map(e => ({...e})));
 
-    // Debounced autosave while on this page
-    effect(() => {
-      const tick = this.store.changed();
-      this.currentTick = tick;
-
-      if (!this.autosaveInitialized) { this.autosaveInitialized = true; return; }
-      if (this.suppressSave || !this.auth.user()) return;
-
-      if (this.saveTimer) clearTimeout(this.saveTimer);
-      this.saveTimer = setTimeout(async () => {
-        try {
-          await this.data.save(this.store.st());
-          this.lastSavedTick = this.currentTick;
-        } catch {}
-      }, 800);
-    });
-
-    window.addEventListener('beforeunload', this.beforeUnloadHandler);
-  }
-
-  ngOnInit() {
-    // Ensure the page starts at the top when navigating here
-    setTimeout(() => window.scrollTo({ top: 0, behavior: 'auto' }), 0);
-  }
-
-  ngOnDestroy() {
-    window.removeEventListener('beforeunload', this.beforeUnloadHandler);
-  }
-
-  private async initLoad() {
-    try {
-      this.suppressSave = true;
-      const st = await this.data.load();
-      if (st) this.store.loadFromParsed(st);
-      // mark current as saved to avoid immediate autosave
-      try { this.lastSavedTick = this.store.changed(); } catch {}
-    } catch {}
-    finally {
-      setTimeout(() => (this.suppressSave = false), 0);
-    }
-  }
-
-  entries() {
-    return this.store.entriesSorted();
+  resetDraft() {
+    this.newDate.set(this.store.defaultEntryDate());
+    this.newHours.set(8);
+    this.newNote.set('');
+    this.feedback.set('');
   }
 
   async save(e: Entry) {
+    if (!this.store.inYearRange(e.date)) {
+      this.feedback.set('Choose a date within the selected PTO year.');
+      return;
+    }
     this.store.updateEntry({ ...e, hours: +e.hours || 0, note: e.note || '' });
     // Trigger an immediate persist; autosave will also catch subsequent edits
     try {
-      await this.data.save(this.store.st());
-      this.lastSavedTick = this.currentTick;
+      await this.session.save();
       this.feedback.set('Entry saved.');
     } catch { this.feedback.set('Unable to save. Check your connection and try again.'); }
   }
@@ -96,18 +50,18 @@ export class EntriesListComponent implements OnInit, OnDestroy {
   }
 
   // Add entry (like planner quick entry)
-  newDate = signal<string>('');
+  newDate = signal(this.store.defaultEntryDate());
   newHours = signal<number>(8);
   newNote = signal<string>('');
 
   addEntryFromForm() {
-    const date = this.newDate() || this.store.todayISO();
+    const date = this.newDate();
     if (!this.store.inYearRange(date)) {
       alert(`Date must be between ${this.store.yearStart()} and ${this.store.yearEndDisplay()} (inclusive).`);
       return;
     }
     this.store.addEntry(date, +this.newHours() || 0, this.newNote() || '');
     this.feedback.set('Entry added.');
-    this.newDate.set(''); this.newHours.set(8); this.newNote.set('');
+    this.newDate.set(this.store.defaultEntryDate()); this.newHours.set(8); this.newNote.set('');
   }
 }

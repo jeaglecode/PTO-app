@@ -1,6 +1,9 @@
 <div class="card">
   <h1 tabindex="-1">Personal PTO Planner</h1>
-  <p class="sub">Changes save automatically.</p>
+  <app-year-menu (switched)="windows.resetDrafts()" />
+  <div role="status" class="hint">{{ session.status() }}</div>
+  <button *ngIf="session.status().startsWith('Could not')" (click)="session.retry()">Retry save</button>
+  <p class="sub">Changes save automatically. Accrual settings apply from the selected year forward.</p>
 
   <div class="row" style="gap:10px; margin:6px 0 14px; align-items:center; justify-content:space-between">
     <div>
@@ -18,7 +21,7 @@
   <app-settings-panel />
   <app-quick-entry />
   <app-metrics-panel />
-  <app-windows-table />
+  <app-windows-table #windows />
   <nav class="policy-links" aria-label="Legal and privacy">
     <a href="/privacy.html">Privacy Policy</a>
     <a href="/terms.html">Terms of Use</a>

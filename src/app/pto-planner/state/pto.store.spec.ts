@@ -1,0 +1,75 @@
+import { PtoStore } from './pto.store';
+import { ptoYear } from '../logic/years';
+
+describe('PTO year rollover', () => {
+  let store: PtoStore;
+  beforeEach(() => {
+    store = new PtoStore();
+    store.loadFromParsed({ startDate: '2026-01-01', startBal: 40, mode: 'perPeriod',
+      period: 'semiMonthly', hoursPerPeriod: 5, carryReset: '2026-01-01', entries: [] });
+    store.year.set(2026);
+  });
+
+  it('counts Dec 31 usage in the next year and posts the final accrual once', () => {
+    expect(ptoYear('2026-12-31')).toBe(2027);
+    store.addEntry('2026-12-30', 8, 'Old');
+    store.setOverride('2026-12-31', 7);
+    expect(store.eoyBalance()).toBe(154);
+    store.year.set(2027);
+    store.addEntry('2026-12-31', 3, 'New');
+    expect(store.view().startBal).toBe(154);
+    expect(store.totalPlanned()).toBe('3.00');
+    expect(store.windows()[0].items.length).toBe(1);
+    expect(store.eoyBalance()).toBe(271);
+    store.year.set(2026);
+    expect(store.totalPlanned()).toBe('8.00');
+    expect(store.eoyBalance()).toBe(154);
+    store.addEntry('2026-11-10', 4, '');
+    store.year.set(2027);
+    expect(store.view().startBal).toBe(150);
+    expect(store.eoyBalance()).toBe(267);
+  });
+
+  it('retains legacy dates, changes to future rates and all entries on reload', () => {
+    const old = {...store.st(),entries:[{date:'2025-09-01',hours:6,note:'Previous'}]};
+    store.loadFromParsed(old);
+    expect(store.eoyBalance()).toBe(154);
+    store.year.set(2027);
+    store.setHoursPerPeriod(6);
+    store.addEntry('2027-04-01',8,'Trip');
+    const next = new PtoStore();
+    next.loadFromParsed(JSON.parse(store.serialize()));
+    next.year.set(2026);
+    expect(next.eoyBalance()).toBe(154);
+    next.year.set(2027);
+    expect(next.eoyBalance()).toBe(290);
+    next.year.set(2028);
+    expect(next.view().startBal).toBe(290);
+    next.year.set(2025);
+    next.deleteEntry(next.entriesSorted()[0].id);
+    expect(next.eoyBalance()).toBe(40);
+  });
+
+  it('applies the Jan 1 cap once, after Dec 31 leave', () => {
+    store.year.set(2027);
+    store.setCarryCap(100);
+    store.addEntry('2026-12-31',8,'');
+    expect(store.eoyBalance()).toBe(220);
+    store.setCarryCap(null);
+    expect(store.eoyBalance()).toBe(272);
+  });
+
+  it('keeps biweekly paydays aligned and supports leap years and negative balances', () => {
+    store.setPeriod('biweekly');
+    store.year.set(2027);
+    expect(store.windows()[0].accrualDate).toBe('2027-01-14');
+    store.setMode('perYear');
+    store.setHoursPerYear(120);
+    store.addEntry('2027-09-01',500,'');
+    const closing = store.eoyBalance();
+    expect(closing).toBeLessThan(0);
+    store.year.set(2028);
+    expect(store.view().startBal).toBeCloseTo(closing);
+    expect(store.eoyBalance()).toBeCloseTo(closing+120);
+  });
+});

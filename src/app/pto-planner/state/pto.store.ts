@@ -1,7 +1,8 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Entry, State } from '../pto.types';
+import { Entry, State, YearRules } from '../pto.types';
 import { fmt as fmtNum, iso as toIso, parseDate as parseISODate, prevDay as prevDayISO, todayISO as todayISODate } from '../logic/accrual';
-import { buildWindows, computeEoyBalance, computeRowCalcs, computeTotalPlanned, entriesSorted as sortEntries } from '../logic/windows';
+import { entriesSorted as sortEntries } from '../logic/windows';
+import { firstDay, firstYear, lastDay, project, ptoYear } from '../logic/years';
 
 @Injectable({ providedIn: 'root' })
 export class PtoStore {
@@ -10,38 +11,32 @@ export class PtoStore {
   // bump when mutating nested structures
   changed = signal(0);
 
-  // year boundaries
-  yearStart = computed(() => `${new Date().getFullYear() - 1}-12-31`);
-  yearEndDisplay = computed(() => `${new Date().getFullYear()}-12-30`);
-  yearEndExclusive = computed(() => `${new Date().getFullYear()}-12-31`);
+  get currentYear() { return ptoYear(todayISODate()); }
+  readonly year = signal(this.currentYear);
+  readonly anchorYear = computed(() => ptoYear(this.st().startDate));
+  readonly first = computed(() => firstYear(this.st()));
+  readonly years = computed(() => {
+    const last = this.st().entries.reduce((y,e) => Math.max(y,ptoYear(e.date) || y),
+      Math.max(this.currentYear + 2,this.first()+2,...Object.keys(this.st().yearRules ?? {}).map(Number)));
+    return Array.from({length:last-this.first()+1}, (_,i) => this.first()+i);
+  });
+  yearStart = computed(() => firstDay(this.year()));
+  yearEndDisplay = computed(() => lastDay(this.year()));
+  private projection = computed(() => project(this.st(),this.year()));
+  view = computed(() => this.projection().view);
+  windows = computed(() => this.projection().rows);
+  eoyBalance = computed(() => this.projection().closing);
+  totalPlanned = computed(() => this.fmt(this.view().entries.reduce((n,e) => n+e.hours,0)));
+  defaultEntryDate() {
+    const today = todayISODate();
+    return this.inYearRange(today) ? today : this.yearStart();
+  }
 
   fmt = fmtNum;
   iso = toIso;
   prevDay = prevDayISO;
   parseDate = parseISODate;
   todayISO = todayISODate;
-
-  windows = computed(() => {
-    this.changed();
-    return buildWindows(this.st(), new Date().getFullYear());
-  });
-
-  totalPlanned = computed(() => {
-    this.changed();
-    const tot = computeTotalPlanned(this.st(), this.yearEndDisplay());
-    return this.fmt(tot);
-  });
-
-  eoyBalance = computed(() => {
-    this.changed();
-    const bal = computeEoyBalance(this.st(), new Date().getFullYear(), this.yearEndExclusive());
-    return bal;
-  });
-
-  rowCalcs = computed(() => {
-    this.changed();
-    return computeRowCalcs(this.st());
-  });
 
   // utils
   inYearRange(isoStr: string) {
@@ -53,18 +48,21 @@ export class PtoStore {
 
   // state update helpers
   setStartBal(v: any) { this.st.update(s => ({ ...s, startBal: Number(v) || 0 })); this.touch(); }
-  setStartDate(v: string) { this.st.update(s => ({ ...s, startDate: v })); this.touch(); }
-  setMode(v: State['mode']) { this.st.update(s => ({ ...s, mode: v })); this.touch(); }
-  setHoursPerYear(v: any) { this.st.update(s => ({ ...s, hoursPerYear: Number(v) || 0 })); this.touch(); }
-  setHoursPerPeriod(v: any) { this.st.update(s => ({ ...s, hoursPerPeriod: Number(v) || 0 })); this.touch(); }
-  setPeriod(v: State['period']) { this.st.update(s => ({ ...s, period: v })); this.touch(); }
-  setCustomDays(v: any) { this.st.update(s => ({ ...s, customDays: Math.max(1, Number(v) || 1) })); this.touch(); }
-  setCarryCap(val: any) {
-    const num = Number(val);
-    this.st.update(s => ({ ...s, carryCap: (val === '' || Number.isNaN(num)) ? null : num }));
+  setStartDate(v: string) { if (!v || ptoYear(v) !== this.year()) return; this.st.update(s => ({ ...s, startDate: v })); this.touch(); }
+  private changeRules(change: Partial<YearRules>) {
+    const y = this.year();
+    this.st.update(s => y === this.first() ? {...s, ...change} : {
+      ...s, yearRules: {...s.yearRules, [y]: {...s.yearRules?.[y], ...change}}
+    });
     this.touch();
   }
-  setCarryReset(v: string) { this.st.update(s => ({ ...s, carryReset: v })); this.touch(); }
+  setMode(mode: State['mode']) { this.changeRules({mode}); }
+  setHoursPerYear(v: number) { this.changeRules({hoursPerYear: Number(v)||0}); }
+  setHoursPerPeriod(v: number) { this.changeRules({hoursPerPeriod: Number(v)||0}); }
+  setPeriod(period: State['period']) { this.changeRules({period}); }
+  setCustomDays(v: number) { this.changeRules({customDays: Math.max(1,Math.floor(Number(v)||1))}); }
+  setCarryCap(v: number|null) { this.changeRules({carryCap: v == null ? null : Number(v)}); }
+  setCarryReset(carryReset: string) { this.changeRules({carryReset}); }
 
   setOverride(k: string, val: any) {
     const num = Number(val);
@@ -102,7 +100,7 @@ export class PtoStore {
   }
 
   // expose sorted entries if needed by UI
-  entriesSorted = () => sortEntries(this.st());
+  entriesSorted = () => sortEntries(this.view()).reverse();
 
   // persistence
   serialize(): string {
@@ -117,7 +115,17 @@ export class PtoStore {
       entries: (obj.entries || []).map((e: any) => ({ id: e.id || idgen(), date: e.date, hours: +e.hours || 0, note: e.note || '' })),
       overrides: obj.overrides || {}
     };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.startDate) || !Number.isFinite(+this.parseDate(merged.startDate)!)) {
+      throw new Error('Invalid starting date');
+    }
+    merged.firstPlanYear = firstYear(merged);
+    if (merged.firstPlanYear < 1900 || !Number.isInteger(merged.firstPlanYear) ||
+        merged.entries.some(e => !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) ||
+        Object.keys(merged.yearRules ?? {}).some(k => !/^\d{4}$/.test(k))) {
+      throw new Error('Invalid PTO year');
+    }
     this.st.set(merged);
+    if (!this.years().includes(this.year())) this.year.set(this.first());
     this.touch();
   }
 
@@ -135,7 +143,7 @@ export class PtoStore {
   }
 
   defaultState(): State {
-    const now = new Date();
+
     return {
       startBal: 40,
       startDate: todayISODate(),
@@ -145,7 +153,7 @@ export class PtoStore {
       period: 'semiMonthly',
       customDays: 14,
       carryCap: null,
-      carryReset: new Date(now.getFullYear(), 0, 1).toISOString().slice(0, 10),
+      carryReset: ptoYear(todayISODate()) + '-01-01',
       entries: [],
       overrides: {}
     };

@@ -1,54 +1,54 @@
 <div class="grid">
-  <div>
-    <label for="startBal">Starting balance (hours)</label>
-    <input id="startBal" type="number" [ngModel]="store.st().startBal" step="0.01" (ngModelChange)="store.setStartBal($event)" />
+  <div *ngIf="store.year() === store.anchorYear()">
+    <label for="startBal">Original starting balance (hours)</label>
+    <input id="startBal" type="number" [ngModel]="store.view().startBal" step="0.01" (ngModelChange)="store.setStartBal($event)" />
   </div>
-  <div>
+  <div *ngIf="store.year() === store.anchorYear()">
     <label for="startDate">Starting balance date</label>
     <div class="date-wrap">
-      <input id="startDate" type="date" [ngModel]="store.st().startDate" (ngModelChange)="store.setStartDate($event)" />
+      <input id="startDate" [attr.min]="store.yearStart()" [attr.max]="store.yearEndDisplay()" type="date" [ngModel]="store.view().startDate" (ngModelChange)="store.setStartDate($event)" />
       <button aria-label="Choose starting balance date" class="calbtn" (click)="showPicker($event)">📅</button>
     </div>
   </div>
   <div>
     <label for="mode">Accrual mode</label>
-    <select id="mode" [ngModel]="store.st().mode" (ngModelChange)="store.setMode($event)">
+    <select id="mode" [ngModel]="store.view().mode" (ngModelChange)="store.setMode($event)">
       <option value="perYear">Linear — hours per year</option>
       <option value="perPeriod">Per period (weekly/biweekly/monthly/custom)</option>
     </select>
   </div>
 
-  <div *ngIf="store.st().mode==='perYear'">
+  <div *ngIf="store.view().mode==='perYear'">
     <label for="hoursPerYear">Hours accrued per year</label>
-    <input id="hoursPerYear" type="number" [ngModel]="store.st().hoursPerYear" step="0.01" (ngModelChange)="store.setHoursPerYear($event)" />
+    <input id="hoursPerYear" type="number" [ngModel]="store.view().hoursPerYear" step="0.01" (ngModelChange)="store.setHoursPerYear($event)" />
   </div>
 
-  <div *ngIf="store.st().mode==='perPeriod'">
+  <div *ngIf="store.view().mode==='perPeriod'">
     <label for="hoursPerPeriod">Hours per accrual event</label>
-      <input id="hoursPerPeriod" type="number" [ngModel]="store.st().hoursPerPeriod" step="0.01" (ngModelChange)="store.setHoursPerPeriod($event)" />
+      <input id="hoursPerPeriod" type="number" [ngModel]="store.view().hoursPerPeriod" step="0.01" (ngModelChange)="store.setHoursPerPeriod($event)" />
     <label for="period">Accrual period</label>
-    <select id="period" [ngModel]="store.st().period" (ngModelChange)="store.setPeriod($event)">
+    <select id="period" [ngModel]="store.view().period" (ngModelChange)="store.setPeriod($event)">
         <option value="weekly">Weekly (7 d)</option>
         <option value="biweekly">Biweekly (14 d)</option>
         <option value="monthly">Monthly (last day)</option>
         <option value="semiMonthly">Semi-monthly (15th &amp; last day)</option>
         <option value="custom">Custom (days)</option>
       </select>
-    <div *ngIf="store.st().period==='custom'">
+    <div *ngIf="store.view().period==='custom'">
       <label for="customDays">Days per period</label>
-      <input id="customDays" type="number" [ngModel]="store.st().customDays" step="1" (ngModelChange)="store.setCustomDays($event)" />
+      <input id="customDays" type="number" [ngModel]="store.view().customDays" step="1" (ngModelChange)="store.setCustomDays($event)" />
     </div>
     <div class="hint">For semi-monthly, enter hours per event.</div>
   </div>
 
   <div>
     <label for="carryCap">Carryover cap (hours, optional)</label>
-    <input id="carryCap" type="number" [ngModel]="store.st().carryCap ?? ''" (ngModelChange)="store.setCarryCap($event)" step="0.01" />
+    <input id="carryCap" type="number" [ngModel]="store.view().carryCap ?? ''" (ngModelChange)="store.setCarryCap($event)" step="0.01" />
   </div>
   <div>
     <label for="carryReset">Carryover reset date (defaults Jan 1)</label>
     <div class="date-wrap">
-      <input id="carryReset" type="date" [ngModel]="store.st().carryReset" (ngModelChange)="store.setCarryReset($event)" />
+      <input id="carryReset" [attr.min]="store.yearStart()" [attr.max]="store.yearEndDisplay()" type="date" [ngModel]="store.view().carryReset" (ngModelChange)="store.setCarryReset($event)" />
       <button aria-label="Choose carryover reset date" class="calbtn" (click)="showPicker($event)">📅</button>
     </div>
   </div>

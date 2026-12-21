@@ -13,6 +13,18 @@ import { Entry } from '../../pto.types';
 export class WindowsTableComponent {
   constructor(public store: PtoStore) {}
 
+  resetDrafts() {
+    this.openEditor = null;
+    this.newDateByWin = {};
+    this.newHoursByWin = {};
+    this.newNoteByWin = {};
+  }
+
+  moveEntry(item: Entry, date: string, wi: number) {
+    const w = this.store.windows()[wi];
+    if (date >= w.start && date <= w.endDisplay) this.store.updateEntry({...item,date});
+  }
+
   openEditor: number | null = null;
   toggleManage(idx:number){ this.openEditor = this.openEditor===idx ? null : idx; }
 
@@ -132,8 +144,8 @@ export class WindowsTableComponent {
   addEditorRow(wi:number){
     const w = this.store.windows()[wi];
     const d = this.getAddDate(wi, w.start);
-    if (!this.store.inYearRange(d)){
-      alert(`Date must be between ${this.store.yearStart()} and ${this.store.yearEndDisplay()} (inclusive).`);
+    if (!d || d < w.start || d > w.endDisplay){
+      alert(`Date must be between ${w.start} and ${w.endDisplay} (inclusive).`);
       return;
     }
     this.store.addEntry(d, +this.getAddHours(wi)||0, this.getAddNote(wi));
