@@ -4,11 +4,10 @@
   <tr role="row">
     <th role="columnheader" scope="col">Window</th>
     <th role="columnheader" scope="col">Accrual date</th>
-    <th role="columnheader" scope="col">Start balance</th>
     <th role="columnheader" scope="col">Entries in window</th>
     <th role="columnheader" scope="col">PTO used</th>
     <th role="columnheader" scope="col">Accrual posted (override)</th>
-    <th role="columnheader" scope="col">Balance after accrual</th>
+    <th role="columnheader" scope="col">PTO Balance</th>
   </tr>
   </thead>
   <tbody role="rowgroup">
@@ -16,7 +15,6 @@
     <tr role="row">
       <td role="cell" class="nw"><span class="mobile-label" aria-hidden="true">Window</span>{{ formatDateDisplay(w.start) }} → {{ formatDateDisplay(w.endDisplay) }}</td>
       <td role="cell" class="nw"><span class="mobile-label" aria-hidden="true">Accrual date</span>{{ formatDateDisplay(w.accrualDate) }}</td>
-      <td role="cell"><span class="mobile-label" aria-hidden="true">Start balance</span>{{ store.fmt(w.startBal) }} h</td>
       <td role="cell"><span class="mobile-label" aria-hidden="true">Entries</span>
         <div class="win-chiplist" *ngIf="w.items.length; else none">
             <span class="win-chip" *ngFor="let it of w.items; trackBy: trackByEntry">
@@ -34,7 +32,14 @@
                (blur)="onAccrualBlur(w.key, accrualInput)" />
         <div class="hint">(computed: +{{ store.fmt(w.computed) }} h)</div>
       </td>
-      <td role="cell" [class.ok]="w.endBal>=0" [class.bad]="w.endBal<0"><span class="mobile-label" aria-hidden="true">Balance after accrual</span>{{ store.fmt(w.endBal) }} h
+      <td role="cell">
+        <span class="mobile-label" aria-hidden="true">PTO Balance</span>
+        <dl class="pto-balance">
+          <dt>Opening</dt>
+          <dd>{{ store.fmt(w.startBal) }} h</dd>
+          <dt>Closing</dt>
+          <dd [class.ok]="w.endBal >= 0" [class.bad]="w.endBal < 0">{{ store.fmt(w.endBal) }} h</dd>
+        </dl>
         <div class="win-actions" style="margin-top:6px">
           <button class="win-manage" [id]="'manage-' + wi" [attr.aria-label]="'Manage entries for ' + w.start" [attr.aria-expanded]="openEditor===wi" [attr.aria-controls]="'editor-' + wi" type="button" (click)="toggleManage(wi)">Manage</button>
         </div>
@@ -42,7 +47,7 @@
     </tr>
 
     <tr role="row" class="win-editor" [id]="'editor-' + wi" [hidden]="openEditor!==wi">
-      <td role="cell" [attr.colspan]="7">
+      <td role="cell" colspan="6">
         <div class="hint" style="margin-bottom:6px">
           Date must be inside the window (inclusive start, exclusive end).
         </div>

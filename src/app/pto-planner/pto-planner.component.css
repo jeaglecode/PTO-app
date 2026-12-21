@@ -255,7 +255,7 @@
   }
   :where(app-pto-planner,app-entries-list) td { border: 0; padding: 0; font-size: 1rem; min-width: 0; }
   :where(app-pto-planner,app-entries-list) .mobile-label { display: block; color: var(--muted); font-weight: 500; font-size: .9rem; margin-bottom: .25rem; }
-  app-entries-list td, app-windows-table td:not(:nth-child(2)):not(:nth-child(3)) { grid-column: 1 / -1; }
+  app-entries-list td, app-windows-table td { grid-column: 1 / -1; }
   :where(app-pto-planner,app-entries-list) td:first-child { padding-bottom: .65rem; border-bottom: 1px solid #38516b; font-weight: 600; }
   :where(app-pto-planner,app-entries-list) .win-editor td { padding: .8rem; }
   :where(app-pto-planner,app-entries-list) .win-editor .row, :where(app-pto-planner,app-entries-list) .add-fields { grid-template-columns: minmax(0,1fr); gap: .25rem; }
@@ -276,4 +276,19 @@ app-entries-list .remaining {
 }
 @media (max-width: 64rem) {
   app-entries-list .remaining { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+}
+
+app-windows-table .pto-balance {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: .25rem .875rem;
+  margin: 0 0 .5rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+app-windows-table .pto-balance dt { color: var(--muted); }
+app-windows-table .pto-balance dd { margin: 0; text-align: right; }
+@media (max-width: 64rem) {
+  app-windows-table .pto-balance { white-space: normal; }
 }
