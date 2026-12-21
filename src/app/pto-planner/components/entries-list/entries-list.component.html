@@ -7,7 +7,7 @@
   <app-year-menu (switched)="resetDraft()" />
   <div role="status" class="hint">{{ session.status() }}</div>
   <button *ngIf="session.status().startsWith('Could not')" (click)="session.retry()">Retry save</button>
-  <div class="hint" style="margin-bottom:8px">Newest first. PTO remaining includes accruals through each entry’s date. Save edits to recalculate.</div>
+  <div class="hint" style="margin-bottom:8px">Oldest first. PTO remaining includes accruals through each entry’s date. Save edits to recalculate.</div>
 
   <p class="note-warning">Keep medical details and confidential information out of notes.</p>
   <div class="add-fields">

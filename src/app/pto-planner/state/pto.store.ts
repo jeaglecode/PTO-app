@@ -27,7 +27,7 @@ export class PtoStore {
   windows = computed(() => this.projection().rows);
   entriesWithBalances = computed(() => this.windows().flatMap(row =>
     row.items.map((entry, i) => ({ entry, remaining: row.remaining[i] }))
-  ).reverse());
+  ));
   eoyBalance = computed(() => this.projection().closing);
   totalPlanned = computed(() => this.fmt(this.view().entries.reduce((n,e) => n+e.hours,0)));
   defaultEntryDate() {
@@ -103,7 +103,7 @@ export class PtoStore {
   }
 
   // expose sorted entries if needed by UI
-  entriesSorted = () => sortEntries(this.view()).reverse();
+  entriesSorted = () => sortEntries(this.view());
 
   // persistence
   serialize(): string {

@@ -79,12 +79,14 @@ describe('PTO year rollover', () => {
     store.addEntry('2026-01-14', 8, 'Earlier');
     store.addEntry('2026-01-15', 2, 'Afternoon');
     const values = () => store.entriesWithBalances().map(r => r.remaining);
-    expect(values()).toEqual([33, 35, 32]);
-    const earlier = store.entriesWithBalances()[2].entry;
+    expect(store.entriesWithBalances().map(r => r.entry.note))
+      .toEqual(['Earlier', 'Morning', 'Afternoon']);
+    expect(values()).toEqual([32, 35, 33]);
+    const earlier = store.entriesWithBalances()[0].entry;
     store.updateEntry({...earlier, hours: 45});
-    expect(values()).toEqual([-4, -2, -5]);
+    expect(values()).toEqual([-5, -2, -4]);
     store.deleteEntry(earlier.id);
-    expect(values()).toEqual([41, 43]);
+    expect(values()).toEqual([43, 41]);
     expect(store.serialize()).not.toContain('remaining');
   });
 
@@ -93,6 +95,6 @@ describe('PTO year rollover', () => {
     store.setCarryCap(100);
     store.addEntry('2026-12-31', 8, '');
     store.addEntry('2027-01-01', 3, '');
-    expect(store.entriesWithBalances().map(r => r.remaining)).toEqual([97, 152]);
+    expect(store.entriesWithBalances().map(r => r.remaining)).toEqual([152, 97]);
   });
 });
