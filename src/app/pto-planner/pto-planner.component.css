@@ -129,10 +129,14 @@
 :where(app-pto-planner,app-entries-list) .win-editor { background: #0e1724; }
 :where(app-pto-planner,app-entries-list) .win-editor .row {
   display: grid;
-  grid-template-columns: minmax(170px, 1fr) 110px 2fr auto;
+  /* Reserve the same space for Add as for Save and Delete. */
+  grid-template-columns: minmax(170px, 1fr) 110px 2fr 8.5rem;
   gap: 8px;
   align-items: end;
   margin: 6px 0;
+}
+@media (min-width: 64.01rem) {
+  .win-editor .row > div { display: flex; justify-content: space-between; }
 }
 /* Mini buttons used across pages */
 :where(app-pto-planner,app-entries-list) .mini {
